@@ -1,0 +1,23 @@
+{
+  "Bahçıvan": "Gardener",
+  "Savaşçı": "Warrior",
+  "AdvancedAssist istemci köprüsü hazır. Yerel sunucu (VRisingServer) otomatik yapılandırıldı. Veri klasörü: {0}": "AdvancedAssist client bridge ready. Local server (VRisingServer) configured automatically. Data folder: {0}",
+  "Yerel sunucu hazırlığında uyarı ({0}): {1}": "Local server setup warning ({0}): {1}",
+  "Yerel sunucu başlatılıyor; BepInEx_Server ve AdvancedAssist otomatik bağlandı.": "Starting local server; BepInEx_Server and AdvancedAssist linked automatically.",
+  "AdvancedAssist otomatik veri kaydedici sunucuda aktif. Kayıt klasörü: {0}": "AdvancedAssist automatic recorder is active on the server. Data folder: {0}",
+  "AdvancedAssist kapatıldı. Toplam otomatik kaydedilen olay: {0}": "AdvancedAssist stopped. Total recorded events: {0}",
+  "Harmony yaması uygulanırken hata oluştu ({0}): {1}": "Error applying Harmony patch ({0}): {1}",
+  "Veri yazıcı hatası ({0}): {1}": "Data writer error ({0}): {1}",
+  "AdvancedAssist birim ve yardımcı prefab atlası dışa aktarıldı: {0} birim, {1} yardımcı şablon ({2}).": "AdvancedAssist unit and helper prefab atlas exported: {0} units, {1} helper prefabs ({2}).",
+  "Otomatik veri kaydını etkinleştirir.": "Enables automatic data recording.",
+  "Yalnızca oyuncuyla ilişkili vuruş, kırma, öldürme, toplama ve envanter olaylarını kaydeder.": "Records only player-related hits, destruction, kills, gathering and inventory events.",
+  "Her hedef varlığın sahip olduğu tüm ECS bileşen tiplerini olay kaydına ekler.": "Includes every ECS component type on each target entity in the event record.",
+  "Silah savurma ve büyü kullanma başlangıç olaylarını kaydeder.": "Records the start of weapon swings and spell casts.",
+  "Envantere giren, çıkan ve taşınan tüm eşyaları kaydeder.": "Records all items entering, leaving or moving within inventories.",
+  "Kan tüketimi ve kan değişimi olaylarını kaydeder.": "Records blood consumption and blood changes.",
+  "Mermi ve geçici efektler dâhil yok edilen tüm varlıkları kaydeder.": "Records every destroyed entity, including projectiles and temporary effects.",
+  "Katalog özet dosyasının otomatik güncellenme aralığı (saniye). Oturum olayları anında diske yazılır.": "Automatic catalog summary update interval in seconds. Session events are written immediately.",
+  "Oduncu": "Lumberjack",
+  "Madenci": "Miner",
+  "Otomatik": "Automatic"
+}

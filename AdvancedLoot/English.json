@@ -1,0 +1,21 @@
+{
+  "Yama uygulanamadı ({0}): {1}": "Failed to apply patch ({0}): {1}",
+  "Çalışma zamanı uyarısı ({0}): {1}": "Runtime warning ({0}): {1}",
+  "AdvancedLoot dünya sandığı dengeleme sistemini etkinleştirir.": "Enables AdvancedLoot world chest balancing.",
+  "Sunucu açılışında haritada önceden doğmuş açılmamış dünya sandıklarını bir kez dengeler.": "Balances existing unopened world chests once when the server starts.",
+  "Altın sandıklardaki düşük seviyeli ham çöp eşyaları temizler.": "Removes low-tier raw junk from golden chests.",
+  "Kademe 2, 3 ve 4 bölgelerindeki güçlendirilmiş ve altın sandıklardan ham çöp eşyaları temizler.": "Removes raw junk from reinforced and golden chests in tier 2, 3 and 4 regions.",
+  "Doğal altın sandıklara oyunun kendi ganimet tablosundan bir ek çekiliş uygulayarak abartısız, doğal kalite artışı sağlar.": "Adds one extra roll from the game's own loot table to natural golden chests for a balanced quality increase.",
+  "Standart sandıklardan bölge kademesine uygun ekipman çıkma olasılığı (0.0 - 1.0).": "Chance for standard chests to contain equipment appropriate to the region tier (0.0 - 1.0).",
+  "Güçlendirilmiş sandıklardan bölge kademesine uygun ekipman veya iksir çıkma olasılığı (0.0 - 1.0).": "Chance for reinforced chests to contain equipment or potions appropriate to the region tier (0.0 - 1.0).",
+  "Altın sandıklarda bölgeye uygun ek ekipman, iksir veya sikke bonusu olasılığı (0.0 - 1.0).": "Chance for region-appropriate bonus equipment, potions or coins in golden chests (0.0 - 1.0).",
+  "Sandık ve elit yaratık ganimetlerini yakındaki oyuncunun ekipman seviyesi ve bölge kademesiyle dengeli biçimde uyumlu hale getirir.": "Balances chest and elite creature loot with nearby player gear level and region tier.",
+  "Elit ve yüksek seviyeli yaratıklardan oyuncunun ilerleme kademesine uygun ek ganimet düşme olasılığı (0.0 - 1.0).": "Chance for elite and high-level creatures to drop additional loot appropriate to player progression (0.0 - 1.0).",
+  "AdvancedLoot istemci köprüsü yüklendi; yerel sunucu eşitlemesi aktif.": "AdvancedLoot client bridge loaded; local server synchronization is active.",
+  "AdvancedLoot sunucu motoru yüklendi. Veri klasörü: {0}": "AdvancedLoot server engine loaded. Data folder: {0}",
+  "AdvancedLoot kapatıldı; işlenen sandık kayıtları diske yazıldı ({0} kayıt).": "AdvancedLoot stopped; processed chest records saved ({0} records).",
+  "AdvancedLoot.dll yerel sunucu eklenti klasörüne kopyalandı.": "AdvancedLoot.dll copied to the local server plugin folder.",
+  "Bölgesel eşya havuzu oluşturuldu: {0} sınıflandırılmış eşya, {1} bölge poligonu.": "Regional item pool created: {0} classified items, {1} region polygons.",
+  "Mevcut dünya sandığı taraması tamamlandı: {0} sandık dengelendi.": "Existing world chest scan complete: {0} chests balanced.",
+  "Otomatik": "Automatic"
+}
