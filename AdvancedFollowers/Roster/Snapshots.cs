@@ -113,6 +113,7 @@ public sealed partial class Vault
                     DutyShortTag = Duties.GetDutyShortTag(isActive ? SpiritDutyKind.None : s.Duty),
                     DutyProgressPct = isActive ? 0 : Duties.ComputeDutyProgressPct(s, nowUnixMs),
                     PendingDutyBags = s.PendingDutyBags,
+                    CargoItems = Cargoes.BuildViews(serverWorld, s),
                     CastleSpeedBonusPct = Duties.ComputeSpiritCastleSpeedPct(s)
                 };
 

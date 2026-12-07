@@ -25,6 +25,9 @@ public sealed class ActiveSpiritSession
     public int SlotIndex { get; set; }
     public int PrefabGuid { get; init; }
     public bool IsVBlood { get; init; }
+    public Entity RescueBuff { get; set; }
+    public double RescueStartedAt { get; set; } = -1;
+    public bool RescueCompleted { get; set; }
 
     public float BaseMaxHealth { get; set; } = 120f;
     public float BasePhysPower { get; set; } = 18f;
@@ -94,6 +97,14 @@ public static partial class Summoner
     }
 
     // QUERIES
+    public static bool HasPendingSpirit(ulong owner, string spiritId)
+    {
+        if (PendingBindings.TryGetValue(owner, out var binding) && binding.SpiritId == spiritId) return true;
+        foreach (var ticket in PendingTickets.Values)
+            if (ticket.Owner.PlatformId == owner && ticket.SpiritId == spiritId) return true;
+        return false;
+    }
+
     public static bool TryGetActiveSession(ulong platformId, out ActiveSpiritSession session)
     {
         return ActiveByPlayer.TryGetValue(platformId, out session!);
@@ -200,6 +211,11 @@ public static partial class Summoner
             return false;
 
         var spirit = profile.Pool[slotIndex];
+        if (!Cargo.CanSummon(spirit))
+        {
+            if (!silent) Bridge.SendChat(em, player.UserComponent, Locale.Get("Bu ruh görevde. Çağırmadan önce görevini bitir."));
+            return false;
+        }
         if (ActiveByPlayer.TryGetValue(player.PlatformId, out var existing))
         {
             if (existing.SpiritId == spirit.Id && Bridge.Exists(em, existing.SpiritEntity) && !existing.IsBatPhased)
@@ -218,8 +234,6 @@ public static partial class Summoner
                 Bridge.SendChat(em, player.UserComponent, string.Format(Phrases.Turkish, Phrases.MsgOnCooldown, spirit.DisplayName, remSec));
             return false;
         }
-
-        Expeditions.PrepareSpiritForSummon(em, world, in player, profile, spirit);
 
         if (!Bridge.TryReadPosition(em, player.CharacterEntity, out float3 playerPos))
             return false;

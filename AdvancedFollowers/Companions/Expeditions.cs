@@ -42,19 +42,14 @@ public static class Expeditions
             for (int i = 0; i < profile.Pool.Count; i++)
             {
                 var sp = profile.Pool[i];
-                if (i == profile.ActiveSlotIndex)
+                if (i == profile.ActiveSlotIndex || sp.Duty == SpiritDutyKind.None)
+                    continue;
+                if (sp.PendingDutyBags > 0 && sp.Duty != SpiritDutyKind.CastleWork &&
+                    StoreDutyLoot(sp, sp.Duty, Math.Min(12, sp.PendingDutyBags)))
                 {
-                    if (sp.Duty != SpiritDutyKind.None)
-                    {
-                        sp.Duty = SpiritDutyKind.None;
-                        sp.DutyStartedUnixMs = 0;
-                        profileUpdated = true;
-                    }
-                    continue;
+                    sp.PendingDutyBags = Math.Max(0, sp.PendingDutyBags - 12);
+                    profileUpdated = true;
                 }
-
-                if (sp.Duty == SpiritDutyKind.None)
-                    continue;
 
                 if (sp.DutyStartedUnixMs <= 0)
                 {
@@ -67,6 +62,8 @@ public static class Expeditions
                 if (elapsed >= Duties.ExpeditionCycleMs)
                 {
                     int cycles = (int)Math.Min(12L, elapsed / Duties.ExpeditionCycleMs);
+                    if (sp.Duty != SpiritDutyKind.CastleWork && !StoreDutyLoot(sp, sp.Duty, cycles))
+                        continue;
                     sp.DutyStartedUnixMs += cycles * Duties.ExpeditionCycleMs;
                     if (nowMs - sp.DutyStartedUnixMs > Duties.ExpeditionCycleMs)
                         sp.DutyStartedUnixMs = nowMs;
@@ -78,7 +75,6 @@ public static class Expeditions
                     }
                     else
                     {
-                        sp.PendingDutyBags = Math.Min(12, sp.PendingDutyBags + cycles);
                         double expXp = (20.0 + sp.Level * 1.4) * cycles;
                         GrantSilentOrOnlineXp(em, world, profile, sp, expXp, ref onlinePlayer, ref resolvedOnline);
                     }
@@ -86,20 +82,7 @@ public static class Expeditions
                     profileUpdated = true;
                 }
 
-                if (sp.PendingDutyBags > 0 && sp.Duty != SpiritDutyKind.CastleWork)
-                {
-                    if (!resolvedOnline)
-                    {
-                        TryResolveConnectedPlayer(em, world, profile.PlatformId, out onlinePlayer);
-                        resolvedOnline = true;
-                    }
 
-                    if (onlinePlayer.CharacterEntity != Entity.Null && onlinePlayer.UserComponent.IsConnected)
-                    {
-                        DeliverPendingExpeditionLoot(em, world, in onlinePlayer, sp, sp.Duty);
-                        profileUpdated = true;
-                    }
-                }
             }
 
             if (profileUpdated)
@@ -114,22 +97,6 @@ public static class Expeditions
         }
 
         Nexus.SyncFollowerCrossState(vault, anyChanged);
-    }
-
-    // SUMMON_PREPARATION
-    public static void PrepareSpiritForSummon(EntityManager em, World world, in PlayerActor player, PlayerSoulProfile profile, SpiritRecord spirit)
-    {
-        if (spirit.PendingDutyBags > 0 && spirit.Duty is not SpiritDutyKind.None and not SpiritDutyKind.CastleWork)
-            DeliverPendingExpeditionLoot(em, world, in player, spirit, spirit.Duty);
-
-        if (spirit.Duty != SpiritDutyKind.None)
-        {
-            spirit.Duty = SpiritDutyKind.None;
-            spirit.DutyStartedUnixMs = 0;
-            Vault.Instance?.MarkDirty();
-            if (Vault.Instance != null)
-                Nexus.SyncFollowerCrossState(Vault.Instance, true);
-        }
     }
 
     // DUTY_ASSIGNMENT_AND_EVOLUTION
@@ -151,8 +118,15 @@ public static class Expeditions
         }
 
         var sp = profile.Pool[slotIdx];
+        if (!Enum.IsDefined(typeof(SpiritDutyKind), targetDuty) || Summoner.HasPendingSpirit(player.PlatformId, sp.Id))
+            return;
+        if (sp.Duty == targetDuty) return;
         if (sp.PendingDutyBags > 0 && sp.Duty is not SpiritDutyKind.None and not SpiritDutyKind.CastleWork)
-            DeliverPendingExpeditionLoot(em, world, in player, sp, sp.Duty);
+        {
+            if (!StoreDutyLoot(sp, sp.Duty, Math.Min(12, sp.PendingDutyBags))) return;
+            sp.PendingDutyBags = Math.Max(0, sp.PendingDutyBags - 12);
+            if (sp.PendingDutyBags > 0) return;
+        }
 
         sp.Duty = targetDuty;
         sp.DutyStartedUnixMs = targetDuty == SpiritDutyKind.None ? 0 : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -218,32 +192,18 @@ public static class Expeditions
         Bridge.SendChat(em, player.UserComponent, string.Format(Phrases.Turkish, Phrases.MsgShinyEmpowered, sp.DisplayName, bonusXp));
     }
 
-    // LOOT_DELIVERY
-    private static void DeliverPendingExpeditionLoot(
-        EntityManager em,
-        World world,
-        in PlayerActor player,
-        SpiritRecord sp,
-        SpiritDutyKind duty)
+    // SPIRIT_CARGO_PRODUCTION
+    private static bool StoreDutyLoot(SpiritRecord sp, SpiritDutyKind duty, int bags)
     {
-        int bags = Math.Clamp(sp.PendingDutyBags, 1, 12);
-        sp.PendingDutyBags = 0;
-
-        double mult = (1.0 + Math.Min(1.5, sp.Level * 0.025) + sp.PrestigeStars * 0.20) * (sp.IsShiny ? 1.25 : 1.0) * bags;
-        (string Primary, int BaseP, string Secondary, int BaseS) = PickRewardTable(duty, sp.Level);
-
-        int qtyP = Math.Max(4, (int)Math.Round(BaseP * mult));
-        int qtyS = Math.Max(1, (int)Math.Round(BaseS * mult));
-
-        if (Auras.TryFindItemGuidByName(world, Primary, out var guidP))
-            Auras.TryAddItemToPlayer(em, world, player.CharacterEntity, guidP, qtyP);
-        if (Auras.TryFindItemGuidByName(world, Secondary, out var guidS))
-            Auras.TryAddItemToPlayer(em, world, player.CharacterEntity, guidS, qtyS);
-
-        Bridge.SendChat(
-            em,
-            player.UserComponent,
-            string.Format(Phrases.Turkish, Phrases.MsgExpeditionLootDelivered, sp.DisplayName, Duties.GetDutyLabel(duty), qtyP, qtyS));
+        if (bags <= 0 || duty is SpiritDutyKind.None or SpiritDutyKind.CastleWork) return false;
+        double mult = (1.0 + Math.Min(1.5, sp.Level * 0.025) + sp.PrestigeStars * 0.20) * (sp.IsShiny ? 1.25 : 1.0) * Math.Min(12, bags);
+        var reward = PickRewardTable(duty, sp.Level);
+        double primary = Math.Max(4, Math.Round(reward.BaseP * mult));
+        double secondary = Math.Max(1, Math.Round(reward.BaseS * mult));
+        if (!double.IsFinite(primary) || !double.IsFinite(secondary) || primary > int.MaxValue || secondary > int.MaxValue) return false;
+        if (!Cargo.TryStore(sp.Cargo, reward.Primary, (int)primary, reward.Secondary, (int)secondary, out var next)) return false;
+        sp.Cargo = next;
+        return true;
     }
 
     private static (string Primary, int BaseP, string Secondary, int BaseS) PickRewardTable(SpiritDutyKind duty, int level)

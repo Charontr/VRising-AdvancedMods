@@ -125,6 +125,11 @@ public static partial class Summoner
         }
 
         var spirit = profile.Pool[resolvedIdx];
+        if (!Cargo.CanSummon(spirit))
+        {
+            HideAndDestroySpiritEntity(em, ticket.Owner.CharacterEntity, spawnedEntity);
+            return;
+        }
         ReadPristineUnitBaselines(
             em,
             world,

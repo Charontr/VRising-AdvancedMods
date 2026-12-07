@@ -61,6 +61,12 @@ public static partial class Orders
             return;
 
         var target = profile.Pool[idx];
+        if (Cargo.BlocksRemoval(target))
+        {
+            Bridge.SendChat(em, player.UserComponent, Locale.Get("Önce ruhun görevini bitir ve görev çantasını boşalt."));
+            return;
+        }
+
         if (target.IsLocked)
         {
             Bridge.SendChat(em, player.UserComponent, string.Format(Phrases.Turkish, Phrases.MsgLockedCannotDelete, target.DisplayName));
@@ -103,6 +109,12 @@ public static partial class Orders
         if (dstSpirit.Level >= maxLv)
         {
             Bridge.SendChat(em, player.UserComponent, string.Format(Phrases.Turkish, Phrases.MsgSpiritAlreadyMaxLevel, dstSpirit.DisplayName, maxLv));
+            return;
+        }
+
+        if (Cargo.BlocksRemoval(sacSpirit))
+        {
+            Bridge.SendChat(em, player.UserComponent, Locale.Get("Önce ruhun görevini bitir ve görev çantasını boşalt."));
             return;
         }
 

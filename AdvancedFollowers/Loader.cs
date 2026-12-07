@@ -17,7 +17,7 @@ public sealed class Loader : BasePlugin
     // METADATA
     public const string PluginGuid = "com.advancedfollowers.mod";
     public const string PluginName = "AdvancedFollowers";
-    public const string PluginVersion = "1.7.0";
+    public const string PluginVersion = "1.7.2";
 
     // STATE
     private Harmony? _harmony;

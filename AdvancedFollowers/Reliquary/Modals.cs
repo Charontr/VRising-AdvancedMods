@@ -274,6 +274,11 @@ public sealed partial class Grimoire
         string baseAction = sp.IsActive ? Phrases.BtnDismiss : Phrases.BtnSummon;
         _btnSummonDetailTxt.text = !sp.IsActive && reviveCd > 0 ? $"{baseAction} ({Formulas.FormatCooldownCompact(reviveCd)})" : baseAction;
         _btnSummonDetailBg.color = !sp.IsActive && reviveCd > 0 ? Artistry.SlateButton : Artistry.EmeraldButton;
+        if (!sp.IsActive && sp.Duty != SpiritDutyKind.None)
+        {
+            _btnSummonDetailTxt.text = Locale.Get("Görevde");
+            _btnSummonDetailBg.color = Artistry.SlateButton;
+        }
 
         _btnLockDetailTxt.text = sp.IsLocked ? Phrases.BtnUnlock : Phrases.BtnLock;
         _btnQuickInvTxt.text = string.Format(Phrases.Turkish, Phrases.BtnOpenInventory, sp.Equipment.Count);

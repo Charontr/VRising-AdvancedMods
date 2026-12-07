@@ -185,12 +185,12 @@ public sealed partial class Vault : IDisposable
         SaveProfilesToDiskCore(true);
     }
 
-    private void SaveProfilesToDiskCore(bool force)
+    private bool SaveProfilesToDiskCore(bool force)
     {
         lock (_saveLock)
         {
             if (!_dirty && !force)
-                return;
+                return true;
 
             try
             {
@@ -205,13 +205,21 @@ public sealed partial class Vault : IDisposable
 
                 string json = JsonSerializer.Serialize(db, PrettyOptions);
                 WriteAtomicText(_profilesPath, json);
+                return true;
             }
             catch (Exception ex)
             {
                 _dirty = true;
                 _log?.LogWarning(string.Format(Phrases.Turkish, Phrases.RuntimeWarn, nameof(Vault), ex.Message));
+                return false;
             }
         }
+    }
+
+    public bool PersistCargo()
+    {
+        _dirty = true;
+        return SaveProfilesToDiskCore(true);
     }
 
     public void Dispose()

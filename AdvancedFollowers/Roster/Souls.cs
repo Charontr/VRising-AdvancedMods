@@ -131,6 +131,7 @@ public sealed class SpiritRecord
     public SpiritDutyKind Duty { get; set; }
     public long DutyStartedUnixMs { get; set; }
     public int PendingDutyBags { get; set; }
+    public CargoState Cargo { get; set; } = new();
 
     public string DisplayName => !string.IsNullOrWhiteSpace(CustomName) ? CustomName : OriginalName;
 
@@ -315,6 +316,7 @@ public sealed class HudSpiritView
     public int PendingDutyBags { get; set; }
     public float CastleSpeedBonusPct { get; set; }
 
+    public List<HudBagItemView> CargoItems { get; set; } = new();
     public List<HudBlessingView> Blessings { get; set; } = new();
     public HudGearSummaryView Gear { get; set; } = new();
     public List<HudEquippedItemView> Equipment { get; set; } = new();
@@ -354,6 +356,10 @@ public sealed class HudEquippedItemView
 
 public sealed class HudBagItemView
 {
+    public bool IsCargo { get; set; }
+    public bool IsCargoPending { get; set; }
+    public string CargoPrefab { get; set; } = string.Empty;
+    public int CargoAmount { get; set; }
     public int BagSlotIndex { get; set; }
     public int PrefabGuid { get; set; }
     public SpiritEquipSlot TargetSlot { get; set; }

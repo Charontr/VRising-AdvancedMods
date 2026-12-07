@@ -93,6 +93,16 @@ public static partial class Orders
         string op = tokens[0].ToLowerInvariant();
         switch (op)
         {
+            case "cargo":
+                if (tokens.Length >= 3) Cargoes.Collect(em, world, in player, profile, tokens[1], tokens[2]);
+                break;
+            case "duty_stop":
+                if (tokens.Length >= 2)
+                {
+                    int slot = profile.Pool.FindIndex(s => s.Id == tokens[1]);
+                    if (slot >= 0) Expeditions.AssignSpiritDuty(em, world, in player, profile, slot, SpiritDutyKind.None);
+                }
+                break;
             case "sync":
                 SyncHudImmediate(em, player.PlatformId, profile, player.CharacterEntity);
                 break;

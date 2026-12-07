@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace AdvancedFollowers.Reliquary;
 
-public sealed class Satchel
+public sealed partial class Satchel
 {
     private const int BagCols = 4;
     private const int BagRows = 4;
@@ -71,13 +71,14 @@ public sealed class Satchel
             var fb = Artistry.CreatePanel($"Filter_{f}", rim.transform, Artistry.PillSprite, Artistry.SlateButton, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-4f, -4f));
             _filterBtns[f] = fb;
             Artistry.CreateLabel("Txt", fb.transform, fLabels[f], 10.2f, Artistry.TextBright, TextAlignmentOptions.Center, FontStyles.Bold);
-            Keybinds.RegisterButton(rim.rectTransform, fb, _isActiveTab,
+            Keybinds.RegisterButton(rim.rectTransform, fb, () => _isActiveTab() && !_cargoMode,
                 () => _activeFilter == fIdx ? Artistry.EmeraldButton : Artistry.SlateButton,
                 () => Artistry.SurfaceHover,
                 () => { _activeFilter = fIdx; _bagPage = 0; });
         }
 
         BuildPaginationControls(pane.transform);
+        BuildCargoControls(pane.transform, title);
 
         _bagEmptyTxt = Artistry.CreateLabel("EmptyHint", pane.transform, Phrases.InvBagEmptyAll, 11.8f, Artistry.TextSoft, TextAlignmentOptions.Center, FontStyles.Normal, true);
         SetTopStretch(_bagEmptyTxt.rectTransform, 24f, -148f, -48f, 90f);
@@ -162,14 +163,16 @@ public sealed class Satchel
             _filterBtns[f].color = _activeFilter == f ? Artistry.EmeraldButton : Artistry.SlateButton;
 
         _filteredBag.Clear();
-        for (int i = 0; i < snap.BagItems.Count; i++)
-            if (MatchesFilter(snap.BagItems[i].TargetSlot, _activeFilter))
-                _filteredBag.Add(snap.BagItems[i]);
+        if (!PopulateCargo())
+            for (int i = 0; i < snap.BagItems.Count; i++)
+                if (MatchesFilter(snap.BagItems[i].TargetSlot, _activeFilter))
+                    _filteredBag.Add(snap.BagItems[i]);
 
         int totalPages = Math.Max(1, (_filteredBag.Count + BagPerPage - 1) / BagPerPage);
         _bagPage = Math.Clamp(_bagPage, 0, totalPages - 1);
         _bagPageTxt.text = $"{_bagPage + 1} / {totalPages}";
-        _bagEmptyTxt.text = _activeFilter == 0 ? Phrases.InvBagEmptyAll : Phrases.InvBagEmptyFiltered;
+        _bagEmptyTxt.text = _cargoMode ? Locale.Get("Bu ruhun görev çantası boş. Görevden gelen eşyalar burada birikir.") :
+            _activeFilter == 0 ? Phrases.InvBagEmptyAll : Phrases.InvBagEmptyFiltered;
         _bagEmptyTxt.gameObject.SetActive(_filteredBag.Count == 0);
 
         int offset = _bagPage * BagPerPage;
@@ -185,8 +188,9 @@ public sealed class Satchel
             var sp = Artistry.ResolveItemSprite(clientWorld, b.PrefabGuid);
             node.Icon.sprite = Artistry.IsUnityAlive(sp) ? sp : Artistry.InnerSprite;
             node.Icon.color = b.IsBroken ? new Color(1f, 0.45f, 0.45f, 0.7f) : (Artistry.IsUnityAlive(sp) ? Color.white : new Color(0.62f, 0.48f, 0.28f, 0.65f));
-            node.TagLbl.text = SpiritRecord.GetEquipSlotShortTag(b.TargetSlot);
-            node.LvLbl.text = b.GearLevel > 0.1f ? $"K.{b.GearLevel:0.#}" : string.Empty;
+            node.TagLbl.text = b.IsCargo ? (b.IsCargoPending ? Locale.Get("BEKLEYEN") : Locale.Get("GANİMET")) : SpiritRecord.GetEquipSlotShortTag(b.TargetSlot);
+            node.LvLbl.text = b.IsCargo ? $"×{b.CargoAmount}" : b.GearLevel > 0.1f ? $"K.{b.GearLevel:0.#}" : string.Empty;
+            node.DurFill.transform.parent.gameObject.SetActive(!b.IsCargo);
             node.NameLbl.text = b.DisplayName;
             float r = Math.Clamp(b.DurabilityPercent / 100f, 0f, 1f);
             node.DurFill.rectTransform.anchorMax = new Vector2(r, 1f);
@@ -203,6 +207,12 @@ public sealed class Satchel
             var b = _bagNodes[i];
             if (b.Root.activeSelf && b.Bound != null && Keybinds.IsPointInsideRect(b.Rect, mp))
             {
+                if (b.Bound.IsCargo)
+                {
+                    ShowHover($"{b.Bound.DisplayName} ×{b.Bound.CargoAmount}", b.Bound.StatSummary,
+                        b.Bound.IsCargoPending ? Locale.Get("Aktarım belirsiz; otomatik tekrar kapalı.") : Locale.Get("Almak için tıkla; sığmayan eşyalar çantada kalır."));
+                    return true;
+                }
                 string durTxt = string.Format(Phrases.Turkish, Phrases.InvDurabilityLabel, b.Bound.DurabilityPercent);
                 ShowHover(string.Format(global::AdvancedFollowers.Locale.Culture, global::AdvancedFollowers.Locale.Get("{0}  ({1} · Kademe {2:0.#})"), (object)(b.Bound.DisplayName), (object)(SpiritRecord.GetEquipSlotLabel(b.Bound.TargetSlot)), (object)(b.Bound.GearLevel)),
                     string.IsNullOrWhiteSpace(b.Bound.StatSummary) ? durTxt : $"{b.Bound.StatSummary}  ·  {durTxt}",
@@ -244,6 +254,11 @@ public sealed class Satchel
     {
         int spIdx = _lastSnap.SelectedSlotIndex;
         var w = _clientWorld;
+        if (node.Bound?.IsCargo == true)
+        {
+            if (!node.Bound.IsCargoPending) SendCargoAction(node.Bound.CargoPrefab);
+            return;
+        }
         if (w != null && node.Bound != null && !node.Bound.IsBroken && spIdx >= 0 && spIdx < _lastSnap.Spirits.Count)
             Keybinds.SendServerAction(w, $"equip {spIdx + 1} {node.Bound.BagSlotIndex} {node.Bound.PrefabGuid}");
     }

@@ -12,7 +12,7 @@ Each mod lives in its own project folder and builds into its own DLL. This repos
 | --- | --- | --- |
 | [AdvancedAssist](AdvancedAssist/README.md) | `1.3.0` | Automatic event recording and prefab catalog exports for mod development. |
 | [AdvancedBosses](AdvancedBosses/README.md) | `1.3.0` | Tiered V Blood scaling, roaming mini-bosses and Nemesis encounters. |
-| [AdvancedFollowers](AdvancedFollowers/README.md) | `1.7.0` | Capture spirits, equip companions and manage a spirit vault. |
+| [AdvancedFollowers](AdvancedFollowers/README.md) | [1.7.2](https://github.com/Charontr/VRising-AdvancedMods/releases/tag/advancedfollowers-v1.7.2) | Capture spirits, equip companions and manage persistent per-spirit duty bags. |
 | [AdvancedLevelHUD](AdvancedLevelHUD/README.md) | `1.7.0` | A client-side mastery codex and configurable progression HUD. |
 | [AdvancedLevelSystem](AdvancedLevelSystem/README.md) | `1.10.0` | Gathering, crafting, combat and form mastery across 40 branches. |
 | [AdvancedLoot](AdvancedLoot/README.md) | `1.3.0` | Region-aware world chest balancing and contextual loot rewards. |

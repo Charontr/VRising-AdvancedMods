@@ -2,10 +2,23 @@
 
 Capture spirits, equip companions and manage a spirit vault.
 
-**Version:** `1.7.0`  
+**Version:** `1.7.2`
+
 **Target:** V Rising · BepInEx 6 IL2CPP · .NET 6
 
 Provides a spirit vault, companion equipment, combat stances, capture filters, ascension, blood blessings, synergies and vault duties.
+
+## Changes in 1.7.2
+
+- Each spirit keeps persistent expedition loot in its own duty bag, including offline rewards. Loot is no longer delivered automatically to the player.
+- Open the inventory's **Duty bag** view to collect individual resources or collect all. Items that do not fit stay with the spirit; equipment access remains available.
+- Ending or changing an assignment preserves stored loot. Spirits with stored loot or active duties cannot be deleted or sacrificed in fusion.
+- Spirits on any assignment, including castle work, cannot be summoned. A rejected summon leaves the current companion intact.
+- Includes the 1.7.1 V Blood companion rescue fix.
+
+Transfers are saved before delivery. Ambiguous interrupted transfers remain marked as pending instead of being automatically repeated; these require manual reconciliation to avoid duplicate items.
+
+**Verification:** clean actual-reference Release build; 1,719 cargo/duty checks and 45 rescue checks passed with native game boundaries mocked. Live gameplay and native UI were not tested.
 
 ## Installation and setup
 

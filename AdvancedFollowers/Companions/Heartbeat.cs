@@ -74,6 +74,8 @@ public static partial class Guardian
                 continue;
 
             MaintainAffiliationSunAndSpeed(em, player.CharacterEntity, session);
+            if (TryRescueOwner(em, world, in player, session, now, dt))
+                continue;
             if (session.AppliedStance != profile.Stance)
             {
                 session.AppliedStance = profile.Stance;
